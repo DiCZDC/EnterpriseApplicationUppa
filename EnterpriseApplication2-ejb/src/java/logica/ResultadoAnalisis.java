@@ -37,6 +37,8 @@ public class ResultadoAnalisis implements Serializable {
     private Enfermedad enfermedad;
     private List<Tratamiento> tratamientos = new ArrayList<>();
     private Integer idAnalisis;
+    /** Fila de bitacora_analisis de esta inferencia (para reportar un diagnóstico incorrecto, H.U.9). */
+    private Integer idBitacora;
     private String imagen;
 
     /** Porcentaje 0-100 (la API ya lo envía en %, pero se normaliza por si llega como 0-1). */
@@ -122,6 +124,8 @@ public class ResultadoAnalisis implements Serializable {
     public void setTratamientos(List<Tratamiento> tratamientos) { this.tratamientos = tratamientos; }
     public Integer getIdAnalisis() { return idAnalisis; }
     public void setIdAnalisis(Integer idAnalisis) { this.idAnalisis = idAnalisis; }
+    public Integer getIdBitacora() { return idBitacora; }
+    public void setIdBitacora(Integer idBitacora) { this.idBitacora = idBitacora; }
     public String getImagen() { return imagen; }
     public void setImagen(String imagen) { this.imagen = imagen; }
 }

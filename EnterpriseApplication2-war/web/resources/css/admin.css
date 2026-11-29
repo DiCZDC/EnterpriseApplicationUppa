@@ -1,0 +1,104 @@
+/* Panel de administración, facturación y tutorial de Úppa. Requiere paleta.css y dashboard.css. */
+
+.dash.dash-ancho { max-width: 72rem; }
+
+/* Indicadores (KPI) */
+.kpis { margin-top: 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; }
+.kpi {
+    padding: 1rem; border: 1px solid var(--color-line-2); border-radius: 1rem; background: var(--color-card);
+    display: flex; flex-direction: column; gap: .25rem;
+}
+.kpi-etiqueta { font-size: 12px; color: var(--color-ink-3); display: inline-flex; align-items: center; gap: .375rem; }
+.kpi-valor { font-size: 1.75rem; font-weight: 700; line-height: 1.1; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.kpi-nota { font-size: 12px; color: var(--color-ink-2); }
+.kpi.alerta-kpi .kpi-valor { color: #c20006; }
+
+/* Barras de avance */
+.avance { margin-top: 1rem; padding: 1rem; border: 1px solid var(--color-line-2); border-radius: 1rem; background: var(--color-card); }
+.avance-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-size: 14px; }
+.avance-cab b { font-variant-numeric: tabular-nums; }
+.avance .ui-progressbar { margin-top: .5rem; height: .75rem; border-radius: 9999px; background: var(--color-cream); }
+.avance .ui-progressbar .ui-progressbar-value { background: var(--color-olive); border-radius: 9999px; }
+.avance .ui-progressbar .ui-progressbar-label { display: none !important; }
+
+/* Barra de filtros */
+.filtros {
+    margin-top: 1rem; padding: 1rem; border: 1px solid var(--color-line-2); border-radius: 1rem; background: var(--color-card);
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem;
+}
+.filtro { display: flex; flex-direction: column; gap: .25rem; font-size: 12px; color: var(--color-ink-2); }
+.filtro .ui-inputfield, .filtro .ui-selectonemenu { min-width: 11rem; }
+.filtro-texto .ui-inputfield { min-width: 16rem; }
+
+/* Tablas */
+.tabla { margin-top: 1rem; }
+.tabla .ui-datatable-table { font-size: 14px; }
+.tabla .ui-datatable thead th { background: var(--color-cream); color: var(--color-ink); font-weight: 600; }
+.tabla .num { text-align: right; font-variant-numeric: tabular-nums; }
+.miniatura { width: 3.5rem; height: 3.5rem; object-fit: cover; border-radius: .5rem; display: block; }
+.baja { color: #c20006; font-weight: 700; }
+.muted { color: var(--color-ink-3); font-size: 12px; }
+
+/* Diálogo de gestión */
+.gestion-dato { display: flex; gap: .5rem; margin-bottom: .375rem; font-size: 14px; }
+.gestion-dato span:first-child { min-width: 7.5rem; color: var(--color-ink-3); }
+.gestion-bloque { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-line); }
+.gestion-bloque h3 { margin: 0 0 .5rem; font-size: 15px; }
+.temporal {
+    margin-top: .5rem; padding: .75rem; border-radius: .75rem; background: var(--color-verde-claro);
+    font-family: ui-monospace, monospace; font-size: 1.125rem; letter-spacing: .05em; user-select: all;
+}
+
+/* Rejilla de dos gráficas */
+.rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; }
+
+/* Avisos */
+.aviso {
+    margin-top: 1rem; padding: .875rem 1rem; border-radius: .875rem; font-size: 13px; line-height: 1.45;
+    background: #fef9c3; color: #854d0e; display: flex; gap: .625rem; align-items: flex-start;
+}
+.aviso .pi { margin-top: .15rem; }
+
+/* Facturación (H.U.13) */
+.planes { margin-top: 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+.plan {
+    position: relative; padding: 1.5rem 1.25rem; border: 1px solid var(--color-line); border-radius: 1.25rem;
+    background: var(--color-card); display: flex; flex-direction: column; gap: .5rem;
+}
+.plan.actual { border: 2px solid var(--color-olive); }
+.plan-nombre { font-size: 1.125rem; font-weight: 700; }
+.plan-precio { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.plan-precio small { font-size: 13px; font-weight: 400; color: var(--color-ink-3); }
+.plan-desc { font-size: 13px; color: var(--color-ink-2); min-height: 2.5em; }
+.plan ul { margin: .25rem 0 0; padding-left: 1.1rem; font-size: 13px; color: var(--color-ink-2); }
+.plan .ui-button { margin-top: auto; }
+.plan-insignia { position: absolute; top: -.7rem; right: 1rem; }
+
+/* Tutorial de inducción (H.U.12) */
+.tutorial.ui-dialog { max-width: 30rem; width: calc(100vw - 2rem); border-radius: 1.25rem; overflow: hidden; }
+.tutorial .ui-dialog-titlebar { display: none; }
+.tutorial .ui-dialog-content { padding: 1.5rem !important; }
+.tuto-paso { display: none; text-align: center; }
+.tuto-paso.activo { display: block; }
+.tuto-ico {
+    width: 5rem; height: 5rem; margin: 0 auto 1rem; border-radius: 1.25rem;
+    display: flex; align-items: center; justify-content: center; font-size: 2.25rem;
+}
+.tuto-paso h2 { margin: 0 0 .5rem; font-size: 1.25rem; }
+.tuto-paso p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-ink-2); }
+.tuto-lista { margin: .75rem 0 0; padding: 0; list-style: none; text-align: left; font-size: 13px; }
+.tuto-lista li { display: flex; gap: .5rem; align-items: flex-start; padding: .375rem 0; }
+.tuto-lista .pi { color: var(--color-olive); margin-top: .15rem; }
+.tuto-marco {
+    position: relative; margin: 0 auto 1rem; width: 9rem; height: 9rem; border-radius: 1rem;
+    background: var(--color-cream); display: flex; align-items: center; justify-content: center;
+}
+.tuto-marco::before {
+    content: ""; position: absolute; inset: 1rem; border: 2px dashed var(--color-olive); border-radius: .75rem;
+}
+.tuto-marco .pi { font-size: 2.75rem; color: var(--color-verde-fuerte); }
+.tuto-puntos { display: flex; justify-content: center; gap: .375rem; margin: 1.25rem 0 1rem; }
+.tuto-punto { width: .5rem; height: .5rem; border-radius: 9999px; background: var(--color-line); }
+.tuto-punto.activo { background: var(--color-olive); width: 1.25rem; }
+.tuto-acciones { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.tuto-acciones .ui-button { border-radius: .75rem; }

@@ -37,7 +37,8 @@ import javax.xml.bind.annotation.XmlTransient;
     @NamedQuery(name = "Enfermedad.findByIdEnfermedad", query = "SELECT e FROM Enfermedad e WHERE e.idEnfermedad = :idEnfermedad"),
     @NamedQuery(name = "Enfermedad.findByNombreCientifico", query = "SELECT e FROM Enfermedad e WHERE e.nombreCientifico = :nombreCientifico"),
     @NamedQuery(name = "Enfermedad.findByNombreComun", query = "SELECT e FROM Enfermedad e WHERE e.nombreComun = :nombreComun"),
-    @NamedQuery(name = "Enfermedad.findByInformacion", query = "SELECT e FROM Enfermedad e WHERE e.informacion = :informacion")})
+    @NamedQuery(name = "Enfermedad.findByInformacion", query = "SELECT e FROM Enfermedad e WHERE e.informacion = :informacion"),
+    @NamedQuery(name = "Enfermedad.findBySintomas", query = "SELECT e FROM Enfermedad e WHERE e.sintomas = :sintomas")})
 public class Enfermedad implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -59,6 +60,10 @@ public class Enfermedad implements Serializable {
     @Size(max = 2147483647)
     @Column(name = "informacion")
     private String informacion;
+    /** H.U.1: síntomas visibles de la enfermedad (db/02_bitacora_y_tutorial.sql). */
+    @Size(max = 2147483647)
+    @Column(name = "sintomas")
+    private String sintomas;
     @JoinTable(name = "hongo_enfermedad", joinColumns = {
         @JoinColumn(name = "id_enfermedad", referencedColumnName = "id_enfermedad")}, inverseJoinColumns = {
         @JoinColumn(name = "id_hongo", referencedColumnName = "id_hongo")})
@@ -108,6 +113,14 @@ public class Enfermedad implements Serializable {
 
     public String getInformacion() {
         return informacion;
+    }
+
+    public String getSintomas() {
+        return sintomas;
+    }
+
+    public void setSintomas(String sintomas) {
+        this.sintomas = sintomas;
     }
 
     public void setInformacion(String informacion) {

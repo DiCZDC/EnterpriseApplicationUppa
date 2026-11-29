@@ -12,6 +12,16 @@
             <p:menuitem value="Identificar" outcome="/vistas/reconocimiento/index" icon="pi pi-search"/>
             <p:menuitem value="Historial" outcome="/vistas/reconocimiento/historial" icon="pi pi-history"/>
             <p:menuitem value="Graficas" outcome="/vistas/graficas/index" icon="pi pi-chart-pie"/>
+            <p:menuitem value="Planes" outcome="/vistas/facturacion/index" icon="pi pi-credit-card"/>
+            <p:menuitem value="Tutorial" action="#{aSesion.verTutorial}" ajax="false" icon="pi pi-question-circle"/>
+            <p:submenu label="Administración" icon="pi pi-cog" rendered="#{aSesion.administrador}">
+                <p:menuitem value="Usuarios" outcome="/vistas/admin/usuarios" icon="pi pi-users"/>
+                <p:menuitem value="Suscripciones" outcome="/vistas/admin/suscripciones" icon="pi pi-chart-pie"/>
+                <p:menuitem value="Actividad" outcome="/vistas/admin/actividad" icon="pi pi-chart-bar"/>
+                <p:menuitem value="Analítica fitosanitaria" outcome="/vistas/admin/analitica" icon="pi pi-globe"/>
+                <p:menuitem value="Auditoría de IA" outcome="/vistas/admin/auditoria" icon="pi pi-verified"/>
+                <p:menuitem value="Finanzas" outcome="/vistas/admin/finanzas" icon="pi pi-money-bill"/>
+            </p:submenu>
 
             <f:facet name="options">
                 <div class="nav-usuario">

@@ -24,6 +24,28 @@ public final class Contrasenas {
     private Contrasenas() {
     }
 
+    /** Sin caracteres ambiguos (0/O, 1/l/I) para dictarla o copiarla sin errores. */
+    private static final String LETRAS = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
+    private static final String DIGITOS = "23456789";
+
+    /** Contraseña temporal aleatoria de 12 caracteres con letras y números (cumple validarContrasena). */
+    public static String temporal() {
+        String todos = LETRAS + DIGITOS;
+        char[] c = new char[12];
+        c[0] = LETRAS.charAt(RANDOM.nextInt(LETRAS.length()));
+        c[1] = DIGITOS.charAt(RANDOM.nextInt(DIGITOS.length()));
+        for (int i = 2; i < c.length; i++) {
+            c[i] = todos.charAt(RANDOM.nextInt(todos.length()));
+        }
+        for (int i = c.length - 1; i > 0; i--) { // mezcla Fisher-Yates
+            int j = RANDOM.nextInt(i + 1);
+            char t = c[i];
+            c[i] = c[j];
+            c[j] = t;
+        }
+        return new String(c);
+    }
+
     public static String nuevoSalt() {
         byte[] salt = new byte[16];
         RANDOM.nextBytes(salt);

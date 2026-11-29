@@ -63,3 +63,5 @@ Thumbs.db
 uppa-api/.venv/
 uppa-api/__pycache__/
 uppa-api/**/__pycache__/
+
+docs/

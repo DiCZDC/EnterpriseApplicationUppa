@@ -138,3 +138,10 @@
 .volver, .volver:visited { display: inline-flex; align-items: center; gap: .5rem; font-size: 13px; font-weight: 600; color: var(--color-ink-2); text-decoration: none; }
 .volver:hover { color: var(--color-ink); }
 a.recent-img-wrap { display: block; }
+
+/* H.U.9: reporte de diagnóstico incorrecto (plantillas/reporte-diagnostico.xhtml) */
+.reporte { margin-top: 1rem; text-align: center; }
+.reporte-enviado { display: inline-flex; gap: .375rem; align-items: center; font-size: 13px; color: var(--color-verde-fuerte); }
+.reporte .muted, #formReporte .muted { color: var(--color-ink-3); font-size: 12px; }
+#formReporte .filtro { display: flex; flex-direction: column; gap: .25rem; font-size: 13px; }
+#formReporte .ui-autocomplete, #formReporte .ui-autocomplete-input { width: 100%; }

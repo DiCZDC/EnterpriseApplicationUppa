@@ -39,4 +39,13 @@ public class UsuarioFacade extends AbstractFacade<Usuario> {
                 .setParameter("nombreUsuario", nombreUsuario).getResultList();
         return r.isEmpty() ? null : r.get(0);
     }
+
+    /** H.U.12: marca el tutorial de inducción como terminado u omitido. */
+    public void completarTutorial(int idUsuario) {
+        Usuario u = find(idUsuario);
+        if (u != null && !u.getTutorialCompletado()) {
+            u.setTutorialCompletado(true);
+            edit(u);
+        }
+    }
 }

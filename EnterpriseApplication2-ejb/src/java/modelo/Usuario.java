@@ -43,7 +43,8 @@ import javax.xml.bind.annotation.XmlTransient;
     @NamedQuery(name = "Usuario.findByTelefono", query = "SELECT u FROM Usuario u WHERE u.telefono = :telefono"),
     @NamedQuery(name = "Usuario.findByFechaRegistro", query = "SELECT u FROM Usuario u WHERE u.fechaRegistro = :fechaRegistro"),
     @NamedQuery(name = "Usuario.findByEstado", query = "SELECT u FROM Usuario u WHERE u.estado = :estado"),
-    @NamedQuery(name = "Usuario.findByEmailVerificado", query = "SELECT u FROM Usuario u WHERE u.emailVerificado = :emailVerificado")})
+    @NamedQuery(name = "Usuario.findByEmailVerificado", query = "SELECT u FROM Usuario u WHERE u.emailVerificado = :emailVerificado"),
+    @NamedQuery(name = "Usuario.findByTutorialCompletado", query = "SELECT u FROM Usuario u WHERE u.tutorialCompletado = :tutorialCompletado")})
 public class Usuario implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -88,6 +89,11 @@ public class Usuario implements Serializable {
     @NotNull
     @Column(name = "email_verificado")
     private boolean emailVerificado;
+    /** H.U.12: el usuario terminó u omitió el tutorial de inducción (db/02_bitacora_y_tutorial.sql). */
+    @Basic(optional = false)
+    @NotNull
+    @Column(name = "tutorial_completado")
+    private boolean tutorialCompletado;
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "idUsuario")
     private Collection<Analisis> analisisCollection;
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "usuario")
@@ -182,6 +188,14 @@ public class Usuario implements Serializable {
 
     public boolean getEmailVerificado() {
         return emailVerificado;
+    }
+
+    public boolean getTutorialCompletado() {
+        return tutorialCompletado;
+    }
+
+    public void setTutorialCompletado(boolean tutorialCompletado) {
+        this.tutorialCompletado = tutorialCompletado;
     }
 
     public void setEmailVerificado(boolean emailVerificado) {

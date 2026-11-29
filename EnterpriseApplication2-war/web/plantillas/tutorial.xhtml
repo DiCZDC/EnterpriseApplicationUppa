@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!-- H.U.12: Tutorial de inducción. Se muestra (obligatorio, sin cerrar con el fondo) mientras aSesion.mostrarTutorial sea true. -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <h:outputStylesheet library="css" name="admin.css"/>
+
+    <h:form id="formTutorial" rendered="#{aSesion.mostrarTutorial}">
+        <p:remoteCommand name="uppaTutorialCompletado" action="#{aSesion.completarTutorial}" process="@this" update="@none"/>
+
+        <p:dialog widgetVar="dlgTutorial" visible="true" modal="true" closable="false" closeOnEscape="false"
+                  draggable="false" resizable="false" responsive="true" styleClass="tutorial" showHeader="false">
+            <div id="tuto" data-paso="0">
+
+                <div class="tuto-paso activo">
+                    <div class="tuto-ico" style="background: #80b67e1f; color: #376939;"><i class="pi pi-star"></i></div>
+                    <h2>¡Bienvenido a Úppa, #{aSesion.nombre}!</h2>
+                    <p>En un minuto te mostramos cómo fotografiar tu cosecha para que la IA identifique la especie
+                        y detecte plagas o enfermedades.</p>
+                </div>
+
+                <div class="tuto-paso">
+                    <div class="tuto-marco"><i class="pi pi-camera"></i></div>
+                    <h2>1. Abre la cámara</h2>
+                    <p>Entra en <b>Identificar</b> y pulsa <b>Usar cámara</b> (o <b>Subir foto</b> si ya la tienes).
+                        Si el navegador lo pide, permite el acceso a la cámara.</p>
+                </div>
+
+                <div class="tuto-paso">
+                    <div class="tuto-ico" style="background: #f9cb431f; color: #854d0e;"><i class="pi pi-sun"></i></div>
+                    <h2>2. Toma una buena foto</h2>
+                    <ul class="tuto-lista">
+                        <li><i class="pi pi-check-circle"></i> Usa buena luz, de preferencia natural y sin flash directo.</li>
+                        <li><i class="pi pi-check-circle"></i> Centra el hongo dentro del marco y acércate hasta que ocupe casi toda la imagen.</li>
+                        <li><i class="pi pi-check-circle"></i> Muestra el sombrero y, si se ven, las láminas o el pie.</li>
+                        <li><i class="pi pi-check-circle"></i> Limpia el lente y mantén el teléfono quieto para evitar fotos borrosas.</li>
+                        <li><i class="pi pi-check-circle"></i> Si ves manchas o moho, inclúyelos en la foto.</li>
+                    </ul>
+                </div>
+
+                <div class="tuto-paso">
+                    <div class="tuto-ico" style="background: #368ab81f; color: #368ab8;"><i class="pi pi-search"></i></div>
+                    <h2>3. Entiende el diagnóstico</h2>
+                    <ul class="tuto-lista">
+                        <li><i class="pi pi-bookmark"></i> <span><b>Especie</b>: nombre científico y común, familia y zonas donde crece.</span></li>
+                        <li><i class="pi pi-chart-bar"></i> <span><b>Seguridad del resultado</b>: Excelente (80 % o más), Buena, Regular o Baja. Si es baja, toma otra foto.</span></li>
+                        <li><i class="pi pi-heart"></i> <span><b>Estado de salud</b>: <i>Sano</i> o <i>Plaga detectada</i>.</span></li>
+                    </ul>
+                </div>
+
+                <div class="tuto-paso">
+                    <div class="tuto-ico" style="background: #d456561f; color: #d45656;"><i class="pi pi-shield"></i></div>
+                    <h2>4. Aplica el tratamiento</h2>
+                    <p>Si se detecta una plaga verás <b>Atención requerida</b> con los pasos recomendados, ordenados
+                        por prioridad: <b>Urgente</b>, <b>Alta</b> y <b>Preventiva</b>.</p>
+                </div>
+
+                <div class="tuto-paso">
+                    <div class="tuto-ico" style="background: #3c35461f; color: #3c3546;"><i class="pi pi-history"></i></div>
+                    <h2>5. Da seguimiento</h2>
+                    <p>Cada análisis se guarda en tu <b>Historial</b>. En <b>Gráficas</b> verás qué porcentaje de tu cosecha está
+                        sano y cómo evolucionan las enfermedades con el tiempo.</p>
+                </div>
+
+                <div class="tuto-puntos"></div>
+                <div class="tuto-acciones">
+                    <p:commandButton type="button" value="Omitir" styleClass="ui-button-flat tuto-omitir"/>
+                    <span>
+                        <p:commandButton type="button" value="Anterior" icon="pi pi-arrow-left" styleClass="ui-button-outlined tuto-anterior"/>
+                        <p:commandButton type="button" value="Siguiente" icon="pi pi-arrow-right" iconPos="right" styleClass="btn-verde tuto-siguiente"/>
+                    </span>
+                </div>
+            </div>
+        </p:dialog>
+
+        <h:outputScript library="js" name="tutorial.js" target="body"/>
+    </h:form>
+
+</ui:composition>

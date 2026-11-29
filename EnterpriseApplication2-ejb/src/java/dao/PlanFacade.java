@@ -27,5 +27,16 @@ public class PlanFacade extends AbstractFacade<Plan> {
     public PlanFacade() {
         super(Plan.class);
     }
-    
+
+    public Plan findByNombre(String nombre) {
+        java.util.List<Plan> r = em.createNamedQuery("Plan.findByNombre", Plan.class)
+                .setParameter("nombre", nombre).getResultList();
+        return r.isEmpty() ? null : r.get(0);
+    }
+
+    /** Planes activos ordenados por precio (Gratuito, Estándar, Premium). */
+    public java.util.List<Plan> activos() {
+        return em.createQuery("SELECT p FROM Plan p WHERE p.activo = TRUE ORDER BY p.precio", Plan.class)
+                .getResultList();
+    }
 }

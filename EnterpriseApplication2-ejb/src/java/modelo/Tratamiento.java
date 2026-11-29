@@ -30,7 +30,8 @@ import javax.xml.bind.annotation.XmlRootElement;
     @NamedQuery(name = "Tratamiento.findByRequisitos", query = "SELECT t FROM Tratamiento t WHERE t.requisitos = :requisitos"),
     @NamedQuery(name = "Tratamiento.findByTriaje", query = "SELECT t FROM Tratamiento t WHERE t.triaje = :triaje"),
     @NamedQuery(name = "Tratamiento.findByPasos", query = "SELECT t FROM Tratamiento t WHERE t.pasos = :pasos"),
-    @NamedQuery(name = "Tratamiento.findByFuente", query = "SELECT t FROM Tratamiento t WHERE t.fuente = :fuente")})
+    @NamedQuery(name = "Tratamiento.findByFuente", query = "SELECT t FROM Tratamiento t WHERE t.fuente = :fuente"),
+    @NamedQuery(name = "Tratamiento.findByHongo", query = "SELECT t FROM Tratamiento t WHERE t.hongo = :hongo")})
 public class Tratamiento implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -51,6 +52,10 @@ public class Tratamiento implements Serializable {
     @JoinColumn(name = "id_enfermedad", referencedColumnName = "id_enfermedad", insertable = false, updatable = false)
     @ManyToOne(optional = false)
     private Enfermedad enfermedad;
+    /** H.U.2: especie a la que aplica el tratamiento; null = genérico para la enfermedad (db/02_bitacora_y_tutorial.sql). */
+    @JoinColumn(name = "id_hongo", referencedColumnName = "id_hongo")
+    @ManyToOne
+    private Hongo hongo;
 
     public Tratamiento() {
     }
@@ -101,6 +106,14 @@ public class Tratamiento implements Serializable {
 
     public void setFuente(String fuente) {
         this.fuente = fuente;
+    }
+
+    public Hongo getHongo() {
+        return hongo;
+    }
+
+    public void setHongo(Hongo hongo) {
+        this.hongo = hongo;
     }
 
     public Enfermedad getEnfermedad() {

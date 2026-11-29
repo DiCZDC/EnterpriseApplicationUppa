@@ -40,7 +40,7 @@ public class MUsuario {
     @EJB
     private UsuarioRolFacade usuarioRolFacade;
 
-    public Usuario registrar(String nombre, String nombreUsuario, String email, String contrasena,
+    public UsuarioAutenticado registrar(String nombre, String nombreUsuario, String email, String contrasena,
             String confirmacion) throws UppaException {
 
         nombre = limpiar(nombre);
@@ -72,6 +72,7 @@ public class MUsuario {
         u.setFechaRegistro(ahora);
         u.setEstado("activo");
         u.setEmailVerificado(false);
+        u.setTutorialCompletado(false);
         usuarioFacade.create(u);
         usuarioFacade.flush(); // obtiene id_usuario (IDENTITY)
 
@@ -79,6 +80,7 @@ public class MUsuario {
         Credencial c = new Credencial(u.getIdUsuario(), Contrasenas.hash(contrasena, salt), salt,
                 Contrasenas.ALGORITMO, false, 0);
         c.setFechaCambioPassword(ahora);
+        c.setUltimoAcceso(ahora); // el registro también inicia sesión
         c.setUsuario(u);
         credencialFacade.create(c);
 
@@ -90,11 +92,12 @@ public class MUsuario {
             ur.setRol(rol);
             usuarioRolFacade.create(ur);
         }
-        return u;
+        boolean admin = asegurarRolAdministrador(u);
+        return datos(u, admin, true); // cuenta nueva: tutorial_completado = false
     }
 
     /** @param identificador correo electrónico o nombre de usuario */
-    public Usuario autenticar(String identificador, String contrasena) throws UppaException {
+    public UsuarioAutenticado autenticar(String identificador, String contrasena) throws UppaException {
         String id = limpiar(identificador);
         if (id == null || contrasena == null || contrasena.isEmpty()) {
             throw new UppaException("Escribe tu correo (o usuario) y tu contraseña.");
@@ -129,10 +132,45 @@ public class MUsuario {
         c.setBloqueadoHasta(null);
         c.setUltimoAcceso(ahora);
         credencialFacade.edit(c);
-        return u;
+        boolean admin = asegurarRolAdministrador(u);
+        return datos(u, admin, !u.getTutorialCompletado());
     }
 
-    private static void validarContrasena(String contrasena, String confirmacion) throws UppaException {
+    /** H.U.12: el usuario terminó u omitió el tutorial; no se vuelve a mostrar en el siguiente inicio de sesión. */
+    public void completarTutorial(int idUsuario) {
+        usuarioFacade.completarTutorial(idUsuario);
+    }
+
+    /**
+     * Devuelve si el usuario es administrador. Si su correo coincide con uppa.admin.email
+     * (Configuracion.adminEmail) y aún no tiene el rol, se le asigna: así se crea el primer administrador.
+     */
+    private boolean asegurarRolAdministrador(Usuario u) {
+        if (usuarioRolFacade.tieneRol(u.getIdUsuario(), InicializadorDatos.ROL_ADMIN)) {
+            return true;
+        }
+        String configurado = Configuracion.adminEmail();
+        if (configurado == null || !configurado.equalsIgnoreCase(u.getEmail())) {
+            return false;
+        }
+        Rol rol = rolFacade.findByNombre(InicializadorDatos.ROL_ADMIN);
+        if (rol == null) {
+            return false;
+        }
+        UsuarioRol ur = new UsuarioRol(u.getIdUsuario(), rol.getIdRol());
+        ur.setFechaAsignacion(new Date());
+        ur.setUsuario(u);
+        ur.setRol(rol);
+        usuarioRolFacade.create(ur);
+        return true;
+    }
+
+    private static UsuarioAutenticado datos(Usuario u, boolean admin, boolean primerAcceso) {
+        return new UsuarioAutenticado(u.getIdUsuario(), u.getNombre(), u.getNombreUsuario(), u.getEmail(),
+                admin, primerAcceso);
+    }
+
+    static void validarContrasena(String contrasena, String confirmacion) throws UppaException {
         if (contrasena == null || contrasena.length() < 8) {
             throw new UppaException("La contraseña debe tener al menos 8 caracteres.");
         }

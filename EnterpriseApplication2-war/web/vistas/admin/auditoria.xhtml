@@ -1,0 +1,202 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!-- H.U.9: Auditoría de confiabilidad del modelo y curaduría de dataset (sobre bitacora_analisis) -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/plantillas/layout.xhtml">
+
+    <ui:param name="bodyClass" value="uppa-body uppa-light"/>
+    <ui:define name="titulo">Auditoría de IA | Administración Úppa</ui:define>
+    <ui:define name="estilos">
+        <h:outputStylesheet library="css" name="dashboard.css"/>
+        <h:outputStylesheet library="css" name="reconocimiento.css"/>
+        <h:outputStylesheet library="css" name="admin.css"/>
+    </ui:define>
+
+    <ui:define name="content">
+        <ui:param name="v" value="#{aAdminAuditoria}"/>
+        <div class="dash dash-ancho">
+            <div class="dash-hello">Administración</div>
+            <div class="dash-title-row">
+                <i class="pi pi-verified"></i>
+                <h1 class="dash-title">Auditoría de<br/>confiabilidad del modelo</h1>
+            </div>
+
+            <h:form id="formAuditoria">
+                <p:growl id="mensajes" life="5000"/>
+                <div class="filtros">
+                    <div class="filtro">
+                        <p:outputLabel for="umbral" value="Confiabilidad menor a (%)"/>
+                        <p:inputNumber id="umbral" value="#{v.umbral}" minValue="0" maxValue="100"
+                                       decimalPlaces="0" symbol=" %" symbolPosition="s"/>
+                    </div>
+                    <div class="filtro">
+                        <p:outputLabel for="desde" value="Desde (opcional)"/>
+                        <p:datePicker id="desde" value="#{v.desde}" pattern="dd/MM/yyyy" showIcon="true"/>
+                    </div>
+                    <div class="filtro">
+                        <p:outputLabel for="hasta" value="Hasta (opcional)"/>
+                        <p:datePicker id="hasta" value="#{v.hasta}" pattern="dd/MM/yyyy" showIcon="true"/>
+                    </div>
+                    <div class="filtro">
+                        <span>Mostrar</span>
+                        <span><p:selectBooleanCheckbox id="reportadas" value="#{v.soloReportadas}" itemLabel="Solo reportadas por usuarios"/></span>
+                        <span><p:selectBooleanCheckbox id="sinRevisar" value="#{v.soloSinRevisar}" itemLabel="Solo sin revisar"/></span>
+                    </div>
+                    <p:commandButton id="filtrar" value="Filtrar" icon="pi pi-filter" styleClass="btn-verde"
+                                     action="#{v.consultar}" update="@form"/>
+                </div>
+
+                <div class="kpis">
+                    <div class="kpi alerta-kpi">
+                        <span class="kpi-etiqueta"><i class="pi pi-exclamation-triangle"></i> Muestras a revisar</span>
+                        <span class="kpi-valor">#{v.dudosas}</span>
+                        <span class="kpi-nota">#{v.soloReportadas ? 'reportadas' : 'sin hongo, confianza &lt; ' += v.umbral += ' % o reportadas'}#{v.soloSinRevisar ? ', sin revisar' : ''}</span>
+                    </div>
+                    <div class="kpi">
+                        <span class="kpi-etiqueta"><i class="pi pi-images"></i> Fotos procesadas</span>
+                        <span class="kpi-valor">#{v.total}</span>
+                        <span class="kpi-nota"><h:outputText value="#{v.porcentajeDudosas}"><f:convertNumber maxFractionDigits="1"/></h:outputText>% requieren revisión</span>
+                    </div>
+                    <div class="kpi">
+                        <span class="kpi-etiqueta"><i class="pi pi-flag"></i> Reportadas por usuarios</span>
+                        <span class="kpi-valor">#{v.reportadas}</span>
+                    </div>
+                    <div class="kpi">
+                        <span class="kpi-etiqueta"><i class="pi pi-check-square"></i> Revisadas</span>
+                        <span class="kpi-valor">#{v.revisadas}</span>
+                    </div>
+                </div>
+
+                <div class="filtros">
+                    <div class="filtro" style="flex: 1;">
+                        <b>Descargar muestras para el dataset</b>
+                        <span>ZIP con las imágenes y un <code>labels.csv</code> con la predicción del modelo y la etiqueta del curador
+                            (sin datos de usuarios). Usa los filtros actuales; máximo 2000 muestras.</span>
+                    </div>
+                    <h:outputLink value="#{v.urlZip(false)}" rendered="#{v.dudosas gt 0}"
+                                  styleClass="ui-button ui-widget ui-button-text-icon-left ui-button-outlined"
+                                  style="padding: .6rem 1rem; text-decoration: none;">
+                        <span class="ui-button-icon-left ui-icon ui-c pi pi-download"></span>
+                        <span class="ui-button-text ui-c">Todas (#{v.maxZip})</span>
+                    </h:outputLink>
+                    <h:outputLink value="#{v.urlZip(true)}" rendered="#{v.revisadas gt 0}"
+                                  styleClass="ui-button ui-widget ui-button-text-icon-left btn-verde"
+                                  style="padding: .6rem 1rem; text-decoration: none;">
+                        <span class="ui-button-icon-left ui-icon ui-c pi pi-download"></span>
+                        <span class="ui-button-text ui-c">Solo revisadas</span>
+                    </h:outputLink>
+                </div>
+
+                <p:dataTable id="tabla" value="#{v.muestras}" var="b" paginator="true" rows="20"
+                             paginatorPosition="bottom" styleClass="tabla" reflow="true"
+                             currentPageReportTemplate="{totalRecords} muestras (máx. #{v.maxFilas} en pantalla)"
+                             paginatorTemplate="{CurrentPageReport} {PreviousPageLink} {PageLinks} {NextPageLink}"
+                             emptyMessage="No hay muestras con estos filtros.">
+                    <p:column headerText="Imagen" style="width: 5rem;">
+                        <h:panelGroup rendered="#{not empty b.imagen}">
+                            <a href="#{v.urlImagen(b)}" target="_blank" rel="noopener">
+                                <img src="#{v.urlImagen(b)}" alt="Muestra #{b.idBitacora}" class="miniatura" loading="lazy"/>
+                            </a>
+                        </h:panelGroup>
+                    </p:column>
+                    <p:column headerText="#" style="width: 4rem;">
+                        #{b.idBitacora}
+                        <h:panelGroup rendered="#{not empty b.idAnalisis}"><div class="muted">análisis #{b.idAnalisis}</div></h:panelGroup>
+                    </p:column>
+                    <p:column headerText="Predicción de especie">
+                        <h:panelGroup rendered="#{b.detectado}">
+                            <i>#{empty b.idHongoPredicho ? '(fuera del catálogo)' : b.idHongoPredicho.nombreCientifico}</i>
+                            <div>
+                                <h:outputText value="#{b.confianzaEspecie} %" styleClass="#{v.esBaja(b.confianzaEspecie) ? 'baja' : 'muted'}"
+                                              rendered="#{not empty b.confianzaEspecie}"/>
+                            </div>
+                        </h:panelGroup>
+                        <h:outputText value="Sin hongo detectado" styleClass="baja" rendered="#{not b.detectado}"/>
+                    </p:column>
+                    <p:column headerText="Predicción de salud" style="width: 9rem;">
+                        #{v.etiquetaEstado(b.estadoSalud)}
+                        <div>
+                            <h:outputText value="#{b.confianzaSalud} %" styleClass="#{v.esBaja(b.confianzaSalud) ? 'baja' : 'muted'}"
+                                          rendered="#{not empty b.confianzaSalud}"/>
+                        </div>
+                    </p:column>
+                    <p:column headerText="Reporte del usuario">
+                        <h:panelGroup rendered="#{b.reportadoUsuario}">
+                            <p:tag value="Reportada" styleClass="tag-rojo"/>
+                            <div class="muted">#{b.comentarioUsuario}</div>
+                        </h:panelGroup>
+                    </p:column>
+                    <p:column headerText="Etiqueta del curador" style="width: 11rem;">
+                        <h:panelGroup rendered="#{b.revisado}">
+                            <p:tag value="Revisada" styleClass="tag-sano"/>
+                            <div><i>#{empty b.idHongoCorregido ? '—' : b.idHongoCorregido.nombreCientifico}</i></div>
+                            <div class="muted">#{v.etiquetaEstado(b.estadoCorregido)}</div>
+                        </h:panelGroup>
+                    </p:column>
+                    <p:column headerText="Fecha" style="width: 8rem;">
+                        <h:outputText value="#{b.fecha}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm" type="date"/></h:outputText>
+                    </p:column>
+                    <p:column style="width: 7rem; text-align: center;">
+                        <p:commandButton value="#{b.revisado ? 'Editar' : 'Revisar'}" icon="pi pi-tag" styleClass="ui-button-flat"
+                                         action="#{v.seleccionar(b.idBitacora)}" process="@this"
+                                         update=":formRevision" oncomplete="PF('dlgRevision').show()"/>
+                    </p:column>
+                </p:dataTable>
+            </h:form>
+
+            <p:dialog widgetVar="dlgRevision" header="Etiquetar muestra" modal="true" resizable="false"
+                      draggable="false" responsive="true" width="480">
+                <h:form id="formRevision">
+                    <p:messages id="msgRevision" closable="true"/>
+                    <h:panelGroup rendered="#{not empty v.seleccionada}">
+                        <ui:param name="s" value="#{v.seleccionada}"/>
+                        <h:panelGroup rendered="#{not empty s.imagen}">
+                            <img src="#{v.urlImagen(s)}" alt="Muestra #{s.idBitacora}"
+                                 style="width: 100%; max-height: 260px; object-fit: contain; border-radius: .75rem; background: var(--color-cream);"/>
+                        </h:panelGroup>
+                        <div class="gestion-dato" style="margin-top: .75rem;"><span>Predicción</span>
+                            <span>#{s.detectado ? (empty s.idHongoPredicho ? '(fuera del catálogo)' : s.idHongoPredicho.nombreCientifico) : 'Sin hongo detectado'}
+                                · #{v.etiquetaEstado(s.estadoSalud)}</span></div>
+                        <h:panelGroup rendered="#{s.reportadoUsuario}">
+                            <div class="gestion-dato"><span>Reporte</span><span>#{empty s.comentarioUsuario ? '(sin comentario)' : s.comentarioUsuario}</span></div>
+                        </h:panelGroup>
+
+                        <div class="gestion-bloque">
+                            <div class="filtro">
+                                <p:outputLabel for="estado" value="Estado correcto"/>
+                                <p:selectOneRadio id="estado" value="#{v.estadoCorrecto}" layout="pageDirection">
+                                    <f:selectItems value="#{v.estadosCuraduria}" var="e" itemValue="#{e}" itemLabel="#{v.etiquetaEstado(e)}"/>
+                                </p:selectOneRadio>
+                            </div>
+                            <div class="filtro" style="margin-top: .75rem;">
+                                <p:outputLabel for="especie" value="Especie correcta (vacío = la predicha; se ignora si es descartada)"/>
+                                <p:autoComplete id="especie" value="#{v.especieCorrecta}" completeMethod="#{v.completarEspecie}"
+                                                minQueryLength="2" queryDelay="300" forceSelection="false" style="width: 100%;"
+                                                inputStyle="width: 100%;" placeholder="Nombre científico del catálogo"/>
+                            </div>
+                        </div>
+                        <div style="margin-top: 1rem; display: flex; justify-content: flex-end; gap: .5rem;">
+                            <p:commandButton value="Cancelar" type="button" styleClass="ui-button-flat" onclick="PF('dlgRevision').hide()"/>
+                            <p:commandButton id="guardar" value="Guardar etiqueta" icon="pi pi-check" styleClass="btn-verde"
+                                             action="#{v.guardarRevision}"
+                                             update="@form :formAuditoria"
+                                             oncomplete="if (args &amp;&amp; args.guardado) PF('dlgRevision').hide()"/>
+                        </div>
+                    </h:panelGroup>
+                </h:form>
+            </p:dialog>
+
+            <div class="aviso">
+                <i class="pi pi-info-circle"></i>
+                <span>Se auditan todas las fotos procesadas por la IA (bitácora), incluidas las que no detectaron un hongo.
+                    El reentrenamiento del modelo se hace fuera de la web a partir del ZIP: ver
+                    <code>docs/INSTRUCCIONES_DESARROLLO_PENDIENTES.md</code> §3.</span>
+            </div>
+        </div>
+    </ui:define>
+
+</ui:composition>

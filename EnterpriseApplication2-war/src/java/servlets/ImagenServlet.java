@@ -15,7 +15,8 @@ import logica.MReconocimiento;
 
 /**
  * Sirve las fotos analizadas guardadas en disco (Configuracion.directorioImagenes()).
- * Solo entrega imágenes que pertenecen a un análisis del usuario en sesión.
+ * Solo entrega imágenes que pertenecen a un análisis del usuario en sesión
+ * (o de cualquier usuario si quien la pide es administrador).
  *
  * @author crstvbl
  */
@@ -35,8 +36,11 @@ public class ImagenServlet extends HttpServlet {
         Object idUsuario = req.getSession(false) == null ? null
                 : req.getSession(false).getAttribute(ASesion.ATRIBUTO_USUARIO);
 
+        boolean admin = idUsuario != null
+                && Boolean.TRUE.equals(req.getSession(false).getAttribute(ASesion.ATRIBUTO_ADMIN));
         if (!NOMBRE.matcher(nombre).matches() || idUsuario == null
-                || !mReconocimiento.imagenPerteneceA(nombre, (Integer) idUsuario)) {
+                || !(admin ? mReconocimiento.imagenRegistrada(nombre)       // auditoría H.U.9
+                           : mReconocimiento.imagenPerteneceA(nombre, (Integer) idUsuario))) {
             res.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }

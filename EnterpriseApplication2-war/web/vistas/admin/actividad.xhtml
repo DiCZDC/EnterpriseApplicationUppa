@@ -1,0 +1,116 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!-- H.U.7: Monitoreo del volumen y frecuencia de escaneos por periodo -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/plantillas/layout.xhtml">
+
+    <ui:param name="bodyClass" value="uppa-body uppa-light"/>
+    <ui:define name="titulo">Actividad | Administración Úppa</ui:define>
+    <ui:define name="estilos">
+        <h:outputStylesheet library="css" name="dashboard.css"/>
+        <h:outputStylesheet library="css" name="admin.css"/>
+    </ui:define>
+
+    <ui:define name="content">
+        <div class="dash dash-ancho">
+            <div class="dash-hello">Administración</div>
+            <div class="dash-title-row">
+                <i class="pi pi-chart-bar"></i>
+                <h1 class="dash-title">Actividad de<br/>la plataforma</h1>
+            </div>
+
+            <h:form id="formActividad">
+                <p:growl id="mensajes" life="5000"/>
+                <div class="filtros">
+                    <div class="filtro">
+                        <p:outputLabel for="desde" value="Desde"/>
+                        <p:datePicker id="desde" value="#{aAdminActividad.desde}" pattern="dd/MM/yyyy"
+                                      maxdate="#{aAdminActividad.hoy}" showIcon="true" locale="es"/>
+                    </div>
+                    <div class="filtro">
+                        <p:outputLabel for="hasta" value="Hasta"/>
+                        <p:datePicker id="hasta" value="#{aAdminActividad.hasta}" pattern="dd/MM/yyyy"
+                                      maxdate="#{aAdminActividad.hoy}" showIcon="true" locale="es"/>
+                    </div>
+                    <div class="filtro">
+                        <p:outputLabel for="unidad" value="Agrupar por"/>
+                        <p:selectOneButton id="unidad" value="#{aAdminActividad.unidad}">
+                            <f:selectItem itemLabel="Día" itemValue="day"/>
+                            <f:selectItem itemLabel="Semana" itemValue="week"/>
+                            <f:selectItem itemLabel="Mes" itemValue="month"/>
+                            <f:selectItem itemLabel="Año" itemValue="year"/>
+                        </p:selectOneButton>
+                    </div>
+                    <p:commandButton value="Aplicar" icon="pi pi-filter" styleClass="btn-verde"
+                                     action="#{aAdminActividad.consultar}" update="@form"/>
+                    <span class="filtro">
+                        <span>Atajos</span>
+                        <span>
+                            <p:commandButton value="7 d" styleClass="ui-button-flat" action="#{aAdminActividad.ultimos(7)}" update="@form" process="@this"/>
+                            <p:commandButton value="30 d" styleClass="ui-button-flat" action="#{aAdminActividad.ultimos(30)}" update="@form" process="@this"/>
+                            <p:commandButton value="90 d" styleClass="ui-button-flat" action="#{aAdminActividad.ultimos(90)}" update="@form" process="@this"/>
+                            <p:commandButton value="1 año" styleClass="ui-button-flat" action="#{aAdminActividad.ultimos(365)}" update="@form" process="@this"/>
+                        </span>
+                    </span>
+                </div>
+
+                <h:panelGroup rendered="#{not empty aAdminActividad.reporte}">
+                    <ui:param name="r" value="#{aAdminActividad.reporte}"/>
+                    <div class="kpis">
+                        <div class="kpi">
+                            <span class="kpi-etiqueta"><i class="pi pi-images"></i> Imágenes procesadas</span>
+                            <span class="kpi-valor">#{r.total}</span>
+                            <span class="kpi-nota">en #{r.dias} días</span>
+                        </div>
+                        <div class="kpi">
+                            <span class="kpi-etiqueta"><i class="pi pi-eye-slash"></i> Sin hongo detectado</span>
+                            <span class="kpi-valor">#{r.sinHongo}</span>
+                            <span class="kpi-nota">fotos en las que la IA no encontró un hongo</span>
+                        </div>
+                        <div class="kpi">
+                            <span class="kpi-etiqueta"><i class="pi pi-calendar"></i> Promedio diario</span>
+                            <span class="kpi-valor"><h:outputText value="#{r.promedioDiario}"><f:convertNumber maxFractionDigits="2"/></h:outputText></span>
+                            <span class="kpi-nota">escaneos por día</span>
+                        </div>
+                        <div class="kpi">
+                            <span class="kpi-etiqueta"><i class="pi pi-user"></i> Usuarios activos</span>
+                            <span class="kpi-valor">#{r.usuariosActivos}</span>
+                            <span class="kpi-nota">con al menos un escaneo</span>
+                        </div>
+                        <div class="kpi">
+                            <span class="kpi-etiqueta"><i class="pi pi-chart-line"></i> Promedio diario por usuario activo</span>
+                            <span class="kpi-valor"><h:outputText value="#{r.promedioDiarioPorUsuario}"><f:convertNumber maxFractionDigits="2"/></h:outputText></span>
+                            <span class="kpi-nota">escaneos / día / usuario</span>
+                        </div>
+                    </div>
+                    <div class="avance">
+                        <div class="avance-cab"><span><i class="pi pi-clock"></i> Horas de mayor tráfico</span>
+                            <b>#{aAdminActividad.horasPicoTexto}</b></div>
+                    </div>
+
+                    <section class="sec">
+                        <p:card styleClass="recent-card">
+                            <p:barChart model="#{aAdminActividad.barrasPeriodo}" style="width: 100%; height: 300px;"/>
+                        </p:card>
+                    </section>
+                    <section class="sec">
+                        <p:card styleClass="recent-card">
+                            <p:barChart model="#{aAdminActividad.barrasHora}" style="width: 100%; height: 260px;"/>
+                        </p:card>
+                    </section>
+                </h:panelGroup>
+
+                <div class="aviso">
+                    <i class="pi pi-info-circle"></i>
+                    <span>Se cuentan todas las fotos procesadas por la IA (bitácora de análisis), incluidas las que no
+                        detectaron un hongo. Los análisis anteriores a la bitácora se importaron con <code>db/03_bitacora_historico.sql</code>.</span>
+                </div>
+            </h:form>
+        </div>
+    </ui:define>
+
+</ui:composition>

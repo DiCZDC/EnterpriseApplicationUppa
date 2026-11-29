@@ -1,6 +1,7 @@
 package logica;
 
 import dao.AnalisisFacade;
+import dao.BitacoraAnalisisFacade;
 import dao.HongoFacade;
 import dao.UsuarioFacade;
 import dao.VersionModeloFacade;
@@ -19,6 +20,7 @@ import javax.ejb.LocalBean;
 import javax.ejb.Stateless;
 import modelo.Analisis;
 import modelo.AnalisisPK;
+import modelo.BitacoraAnalisis;
 import modelo.Enfermedad;
 import modelo.Hongo;
 import modelo.Usuario;
@@ -51,15 +53,23 @@ public class MReconocimiento {
     private UsuarioFacade usuarioFacade;
     @EJB
     private VersionModeloFacade versionModeloFacade;
+    @EJB
+    private MSuscripcion mSuscripcion;
+    @EJB
+    private BitacoraAnalisisFacade bitacoraFacade;
 
     /**
-     * Envía la imagen a la API, la enriquece con la BD y, si se identificó un hongo,
-     * guarda la foto en disco y registra el análisis del usuario.
+     * Envía la imagen a la API y la enriquece con la BD. Con usuario en sesión, guarda SIEMPRE la foto
+     * y una fila en bitacora_analisis (H.U.7 y H.U.9), incluso si no se detectó un hongo; si se identificó
+     * una especie del catálogo, registra además el análisis en su historial (tabla analisis).
      */
     public ResultadoAnalisis analizar(byte[] imagen, String nombreArchivo, String contentType,
             Integer idUsuario, String ubicacion) throws UppaException {
 
         String extension = validarImagen(imagen, contentType);
+        if (idUsuario != null) {
+            mSuscripcion.verificarLimite(idUsuario); // H.U.13: análisis incluidos en el plan
+        }
         ResultadoAnalisis r = api.catalogarHongo(imagen, nombreArchivo, contentType);
 
         Hongo hongo = r.getIdEspecie() != null ? hongoFacade.find(r.getIdEspecie()) : null;
@@ -69,11 +79,19 @@ public class MReconocimiento {
         r.setEnfermedad(enfermedad);
         r.setTratamientos(mEnfermedad.tratamientos(enfermedad));
 
-        if (r.isDetectado() && hongo != null && idUsuario != null) {
-            Usuario usuario = usuarioFacade.find(idUsuario);
+        Usuario usuario = idUsuario == null ? null : usuarioFacade.find(idUsuario);
+        String archivo = null;
+        BitacoraAnalisis bitacora = null;
+        if (usuario != null) {
+            archivo = guardarImagen(imagen, extension);
+            r.setImagen(archivo);
+            bitacora = registrarBitacora(usuario, archivo, r, hongo);
+            r.setIdBitacora(bitacora.getIdBitacora());
+        }
+
+        if (r.isDetectado() && hongo != null && usuario != null) {
             VersionModelo version = versionModeloFacade.findByNombre(InicializadorDatos.VERSION_ESPECIES);
-            if (usuario != null && version != null) {
-                String archivo = guardarImagen(imagen, extension);
+            if (version != null) {
 
                 Analisis a = new Analisis(new AnalisisPK(analisisFacade.siguienteId(),
                         hongo.getIdHongo(), version.getIdVersion()));
@@ -92,12 +110,31 @@ public class MReconocimiento {
                     mEnfermedad.vincularHongo(enfermedad, hongo);
                 }
                 r.setIdAnalisis(a.getAnalisisPK().getIdAnalisis());
-                r.setImagen(archivo);
+                bitacora.setIdAnalisis(r.getIdAnalisis()); // entidad administrada: se actualiza al confirmar
             } else {
-                LOG.warning("No se guardó el análisis: falta el usuario o la versión del modelo en la BD.");
+                LOG.warning("No se guardó el análisis: falta la versión del modelo en la BD.");
             }
         }
         return r;
+    }
+
+    /** Una fila de bitácora por inferencia, con la predicción tal como la devolvió la IA. */
+    private BitacoraAnalisis registrarBitacora(Usuario usuario, String archivo, ResultadoAnalisis r, Hongo hongo) {
+        BitacoraAnalisis b = new BitacoraAnalisis();
+        b.setIdUsuario(usuario);
+        b.setFecha(new Date());
+        b.setImagen(archivo);
+        b.setDetectado(r.isDetectado());
+        b.setIdHongoPredicho(r.isDetectado() ? hongo : null);
+        b.setConfianzaEspecie(r.isDetectado() ? decimal(r.getConfianzaPct()) : null);
+        b.setEstadoSalud(recortar(r.getEstado(), 50));
+        b.setConfianzaSalud(decimal(r.getConfianzaSalud()));
+        b.setRespuestaApi(r.getRespuestaCruda());
+        b.setReportadoUsuario(false);
+        b.setRevisado(false);
+        bitacoraFacade.create(b);
+        bitacoraFacade.flush(); // obtiene id_bitacora (IDENTITY) para el botón de reporte
+        return b;
     }
 
     public List<Analisis> recientes(int idUsuario, int max) {
@@ -112,8 +149,21 @@ public class MReconocimiento {
         return analisisFacade.findByIdYUsuario(idAnalisis, idUsuario);
     }
 
+    /** ¿La imagen es de un análisis o de una fila de bitácora del usuario? */
     public boolean imagenPerteneceA(String imagen, int idUsuario) {
-        return analisisFacade.existeImagenDeUsuario(imagen, idUsuario);
+        return analisisFacade.existeImagenDeUsuario(imagen, idUsuario) || bitacoraFacade.existeImagen(imagen, idUsuario);
+    }
+
+    /** Para el administrador (auditoría H.U.9): ¿la imagen pertenece a algún análisis o fila de bitácora? */
+    public boolean imagenRegistrada(String imagen) {
+        return analisisFacade.existeImagen(imagen) || bitacoraFacade.existeImagen(imagen, null);
+    }
+
+    /** id de la bitácora asociada a un análisis del usuario (para el botón de reporte del detalle), o null. */
+    public Integer bitacoraDeAnalisis(int idAnalisis, int idUsuario) {
+        BitacoraAnalisis b = bitacoraFacade.findByIdAnalisis(idAnalisis);
+        return b != null && b.getIdUsuario() != null && b.getIdUsuario().getIdUsuario() == idUsuario
+                ? b.getIdBitacora() : null;
     }
 
     /** Valida tamaño y tipo (jpg, jpeg, png, webp) y devuelve la extensión a usar. */

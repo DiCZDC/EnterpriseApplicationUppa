@@ -13,6 +13,7 @@ import javax.ejb.Startup;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import modelo.Enfermedad;
+import modelo.Plan;
 import modelo.Rol;
 import modelo.Tratamiento;
 import modelo.TratamientoPK;
@@ -28,6 +29,7 @@ import modelo.VersionModelo;
  *  - tratamiento:    recomendaciones que mostraba el front de Laravel.
  *  - version_modelo: los dos modelos YOLO del backend Python.
  *  - rol:            usuario y administrador.
+ *  - plan:           Gratuito, Estándar ($270 MXN) y Premium ($370 MXN) de la H.U.13.
  *
  * @author crstvbl
  */
@@ -53,6 +55,7 @@ public class InicializadorDatos {
             versiones();
             enfermedades();
             hongos();
+            planes();
         } catch (RuntimeException e) {
             // No se bloquea el despliegue: se registra y la app sigue arrancando.
             LOG.log(Level.SEVERE, "No se pudieron cargar los datos iniciales de Úppa. "
@@ -120,6 +123,26 @@ public class InicializadorDatos {
         t.setFuente("Úppa — recomendaciones generales");
         t.setEnfermedad(em.find(Enfermedad.class, idEnfermedad));
         em.persist(t);
+    }
+
+    /**
+     * Planes de la H.U.13. limite_analisis queda en NULL (sin límite) hasta que el equipo
+     * defina qué desbloquea cada plan; MReconocimiento ya respeta el límite si se establece.
+     */
+    private void planes() {
+        if (!vacia("Plan")) {
+            return;
+        }
+        plan(Planes.GRATUITO, "Versión gratuita con anuncios.", "0.00");
+        plan(Planes.ESTANDAR, "Plan Estándar mensual.", "270.00");
+        plan(Planes.PREMIUM, "Plan Premium mensual.", "370.00");
+        LOG.info("Úppa: planes de suscripción creados.");
+    }
+
+    private void plan(String nombre, String descripcion, String precio) {
+        Plan p = new Plan(null, nombre, new BigDecimal(precio), "MXN", "mensual", true);
+        p.setDescripcion(descripcion);
+        em.persist(p);
     }
 
     private void hongos() {

@@ -176,6 +176,11 @@
                         </h:panelGroup>
                     </article>
 
+                    <!-- H.U.9: reportar un diagnóstico incorrecto -->
+                    <ui:include src="/plantillas/reporte-diagnostico.xhtml">
+                        <ui:param name="idBitacora" value="#{r.idBitacora}"/>
+                    </ui:include>
+
                     <!-- Atención requerida: tratamientos de la tabla tratamiento -->
                     <h:panelGroup layout="block" styleClass="alerta" rendered="#{not r.saludable}">
                         <div class="alerta-titulo"><i class="pi pi-exclamation-triangle"></i> Atención requerida</div>
@@ -187,7 +192,12 @@
                         <h:panelGroup rendered="#{not empty r.enfermedad}">
                             <p class="alerta-enfermedad">
                                 <b>#{r.enfermedad.nombreComun}</b> (<i>#{r.enfermedad.nombreCientifico}</i>)
+                                <h:outputText value=" — confianza del diagnóstico: #{r.confianzaSalud}%"
+                                              rendered="#{not empty r.confianzaSalud}"/>
                             </p>
+                            <h:panelGroup rendered="#{not empty r.enfermedad.informacion}">
+                                <p class="alerta-texto"><b>Síntomas y descripción:</b> #{r.enfermedad.informacion}</p>
+                            </h:panelGroup>
                         </h:panelGroup>
 
                         <div class="tratamientos">

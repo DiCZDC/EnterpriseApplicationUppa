@@ -1,0 +1,119 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!-- H.U.10 (parcial): Panel de control financiero y transacciones -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/plantillas/layout.xhtml">
+
+    <ui:param name="bodyClass" value="uppa-body uppa-light"/>
+    <ui:define name="titulo">Finanzas | Administración Úppa</ui:define>
+    <ui:define name="estilos">
+        <h:outputStylesheet library="css" name="dashboard.css"/>
+        <h:outputStylesheet library="css" name="reconocimiento.css"/>
+        <h:outputStylesheet library="css" name="admin.css"/>
+    </ui:define>
+
+    <ui:define name="content">
+        <div class="dash dash-ancho">
+            <div class="dash-hello">Administración</div>
+            <div class="dash-title-row">
+                <i class="pi pi-money-bill"></i>
+                <h1 class="dash-title">Control<br/>financiero</h1>
+            </div>
+
+            <h:form id="formFinanzas">
+                <p:growl id="mensajes" life="5000"/>
+                <h:panelGroup id="indicadores" layout="block">
+                    <div class="kpis">
+                        <div class="kpi">
+                            <span class="kpi-etiqueta"><i class="pi pi-calendar"></i> Ingresos del mes</span>
+                            <span class="kpi-valor"><h:outputText value="#{aAdminFinanzas.ingresosMes}"><f:convertNumber type="currency" currencySymbol="$" locale="es_MX"/></h:outputText></span>
+                            <span class="kpi-nota">pagos aprobados</span>
+                        </div>
+                        <div class="kpi">
+                            <span class="kpi-etiqueta"><i class="pi pi-calendar-plus"></i> Ingresos del año</span>
+                            <span class="kpi-valor"><h:outputText value="#{aAdminFinanzas.ingresosAnio}"><f:convertNumber type="currency" currencySymbol="$" locale="es_MX"/></h:outputText></span>
+                            <span class="kpi-nota">histórico: <h:outputText value="#{aAdminFinanzas.ingresosHistoricos}"><f:convertNumber type="currency" currencySymbol="$" locale="es_MX"/></h:outputText></span>
+                        </div>
+                        <div class="kpi">
+                            <span class="kpi-etiqueta"><i class="pi pi-sync"></i> MRR</span>
+                            <span class="kpi-valor"><h:outputText value="#{aAdminFinanzas.mrr}"><f:convertNumber type="currency" currencySymbol="$" locale="es_MX"/></h:outputText></span>
+                            <span class="kpi-nota">ingreso recurrente mensual (suscripciones activas)</span>
+                        </div>
+                        <div class="kpi alerta-kpi">
+                            <span class="kpi-etiqueta"><i class="pi pi-times-circle"></i> Transacciones rechazadas</span>
+                            <span class="kpi-valor">#{aAdminFinanzas.fallidas}</span>
+                            <span class="kpi-nota">#{aAdminFinanzas.aprobadas} aprobadas · #{aAdminFinanzas.pendientes} pendientes</span>
+                        </div>
+                    </div>
+                </h:panelGroup>
+
+                <section class="sec">
+                    <p:card styleClass="recent-card">
+                        <p:lineChart model="#{aAdminFinanzas.lineaIngresos}" style="width: 100%; height: 260px;"/>
+                    </p:card>
+                </section>
+
+                <div class="filtros">
+                    <div class="filtro">
+                        <p:outputLabel for="estado" value="Respuesta del servidor de pagos"/>
+                        <p:selectOneMenu id="estado" value="#{aAdminFinanzas.estado}">
+                            <f:selectItem itemLabel="Todas" itemValue="#{null}" noSelectionOption="true"/>
+                            <f:selectItems value="#{aAdminFinanzas.estados}" var="e" itemLabel="#{e}" itemValue="#{e}"/>
+                            <p:ajax update="tabla"/>
+                        </p:selectOneMenu>
+                    </div>
+                    <p:commandButton value="Ver fallidas" icon="pi pi-exclamation-circle" styleClass="ui-button-outlined ui-button-danger"
+                                     action="#{aAdminFinanzas.verFallidas}" update="estado tabla" process="@this"/>
+                </div>
+
+                <p:dataTable id="tabla" value="#{aAdminFinanzas.transacciones}" var="t" lazy="true"
+                             paginator="true" rows="20" paginatorPosition="bottom" styleClass="tabla" reflow="true"
+                             currentPageReportTemplate="{totalRecords} transacciones"
+                             paginatorTemplate="{CurrentPageReport} {PreviousPageLink} {PageLinks} {NextPageLink}"
+                             emptyMessage="No hay transacciones registradas. Se llenarán al integrar Mercado Pago (H.U.13).">
+                    <p:column headerText="Fecha" style="width: 9rem;">
+                        <h:outputText value="#{t.fecha}"><f:convertDateTime pattern="dd/MM/yyyy HH:mm" type="date"/></h:outputText>
+                    </p:column>
+                    <p:column headerText="ID de transacción"><code>#{t.referencia}</code></p:column>
+                    <p:column headerText="Usuario">#{t.usuario}<div class="muted">#{t.email}</div></p:column>
+                    <p:column headerText="Plan" style="width: 7rem;">#{t.plan}</p:column>
+                    <p:column headerText="Monto" styleClass="num" style="width: 8rem;">
+                        <h:outputText value="#{t.monto}"><f:convertNumber type="currency" currencySymbol="$" locale="es_MX"/></h:outputText>
+                        <span class="muted"> #{t.moneda}</span>
+                    </p:column>
+                    <p:column headerText="Respuesta" style="width: 7rem;">
+                        <p:tag value="#{t.estado}" styleClass="#{aAdminFinanzas.claseEstado(t.estado)}"/>
+                    </p:column>
+                    <p:column headerText="Suscripción" style="width: 9rem;">
+                        <span class="muted">##{t.idSuscripcion} · #{t.estadoSuscripcion}</span>
+                        <p:commandButton value="Suspender" icon="pi pi-pause" rendered="#{aAdminFinanzas.puedeSuspender(t)}"
+                                         styleClass="ui-button-flat ui-button-danger" process="@this"
+                                         action="#{aAdminFinanzas.suspender(t.idSuscripcion)}" update="@form">
+                            <p:confirm header="Suspender suscripción"
+                                       message="El usuario #{t.usuario} perderá su plan #{t.plan}. ¿Continuar?" icon="pi pi-exclamation-triangle"/>
+                        </p:commandButton>
+                    </p:column>
+                </p:dataTable>
+
+                <div class="aviso">
+                    <i class="pi pi-info-circle"></i>
+                    <span>Las transacciones las registrará el webhook de Mercado Pago (H.U.13). Las notificaciones automáticas por
+                        correo para pagos fallidos requieren configurar un servidor SMTP. Mientras tanto, la suspensión se hace
+                        manualmente (ver <code>docs/INSTRUCCIONES_DESARROLLO_PENDIENTES.md</code>).</span>
+                </div>
+            </h:form>
+
+            <h:form id="formConfirmar">
+                <p:confirmDialog global="true" responsive="true" width="360">
+                    <p:commandButton value="Sí, suspender" type="button" styleClass="ui-confirmdialog-yes ui-button-danger"/>
+                    <p:commandButton value="Cancelar" type="button" styleClass="ui-confirmdialog-no ui-button-flat"/>
+                </p:confirmDialog>
+            </h:form>
+        </div>
+    </ui:define>
+
+</ui:composition>

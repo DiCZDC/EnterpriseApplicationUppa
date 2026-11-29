@@ -40,7 +40,8 @@ import javax.xml.bind.annotation.XmlTransient;
     @NamedQuery(name = "Suscripcion.findByFechaInicio", query = "SELECT s FROM Suscripcion s WHERE s.fechaInicio = :fechaInicio"),
     @NamedQuery(name = "Suscripcion.findByFechaFin", query = "SELECT s FROM Suscripcion s WHERE s.fechaFin = :fechaFin"),
     @NamedQuery(name = "Suscripcion.findByEstado", query = "SELECT s FROM Suscripcion s WHERE s.estado = :estado"),
-    @NamedQuery(name = "Suscripcion.findByRenovacionAutomatica", query = "SELECT s FROM Suscripcion s WHERE s.renovacionAutomatica = :renovacionAutomatica")})
+    @NamedQuery(name = "Suscripcion.findByRenovacionAutomatica", query = "SELECT s FROM Suscripcion s WHERE s.renovacionAutomatica = :renovacionAutomatica"),
+    @NamedQuery(name = "Suscripcion.findByReferenciaPasarela", query = "SELECT s FROM Suscripcion s WHERE s.referenciaPasarela = :referenciaPasarela")})
 public class Suscripcion implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -66,6 +67,10 @@ public class Suscripcion implements Serializable {
     @NotNull
     @Column(name = "renovacion_automatica")
     private boolean renovacionAutomatica;
+    /** H.U.13: id del preapproval (suscripción) en Mercado Pago (db/02_bitacora_y_tutorial.sql). */
+    @Size(max = 100)
+    @Column(name = "referencia_pasarela")
+    private String referenciaPasarela;
     @JoinColumn(name = "id_plan", referencedColumnName = "id_plan")
     @ManyToOne(optional = false)
     private Plan idPlan;
@@ -123,6 +128,14 @@ public class Suscripcion implements Serializable {
 
     public boolean getRenovacionAutomatica() {
         return renovacionAutomatica;
+    }
+
+    public String getReferenciaPasarela() {
+        return referenciaPasarela;
+    }
+
+    public void setReferenciaPasarela(String referenciaPasarela) {
+        this.referenciaPasarela = referenciaPasarela;
     }
 
     public void setRenovacionAutomatica(boolean renovacionAutomatica) {

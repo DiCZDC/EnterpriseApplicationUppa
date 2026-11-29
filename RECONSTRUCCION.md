@@ -271,6 +271,10 @@ Los navegadores solo permiten `getUserMedia` (la cámara) en **HTTPS** o en `loc
 
 ## 8. Diferencias conocidas y pendientes
 
+> Las historias de usuario del documento 9SA (panel de administración, planes, tutorial, etc.) y sus pendientes
+> se documentan en `docs/PLAN_HISTORIAS_USUARIO.md` y `docs/INSTRUCCIONES_DESARROLLO_PENDIENTES.md`.
+> En particular, las tablas `plan`, `suscripcion` y `pago` ya tienen interfaz (planes y finanzas), y el rol `administrador` se asigna con `uppa.admin.email`.
+
 - **No se portaron** las pantallas de ajustes de Laravel (perfil, apariencia, 2FA), la recuperación de contraseña ni la verificación de correo. Las columnas ya existen en `credencial` (`mfa_*`, `token_recuperacion`) y `usuario.email_verificado`.
 - Las tablas `plan`, `suscripcion`, `pago` y `metodo_pago` y sus facades existen, pero no tienen interfaz, igual que en el proyecto original.
 - `version_modelo.tamano_dataset` se cargó como `0` porque los checkpoints no lo contienen. Actualízalo cuando conozcas el valor.

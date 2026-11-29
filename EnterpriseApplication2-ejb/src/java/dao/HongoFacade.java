@@ -27,5 +27,18 @@ public class HongoFacade extends AbstractFacade<Hongo> {
     public HongoFacade() {
         super(Hongo.class);
     }
-    
+
+    public Hongo findByNombreCientifico(String nombre) {
+        java.util.List<Hongo> r = em.createNamedQuery("Hongo.findByNombreCientifico", Hongo.class)
+                .setParameter("nombreCientifico", nombre).setMaxResults(1).getResultList();
+        return r.isEmpty() ? null : r.get(0);
+    }
+
+    /** Autocompletado: especies cuyo nombre científico o común contiene el texto. */
+    public java.util.List<Hongo> buscar(String texto, int max) {
+        String t = "%" + (texto == null ? "" : texto.trim().toLowerCase()) + "%";
+        return em.createQuery("SELECT h FROM Hongo h WHERE LOWER(h.nombreCientifico) LIKE :t OR LOWER(h.nombreComun) LIKE :t "
+                + "ORDER BY h.nombreCientifico", Hongo.class)
+                .setParameter("t", t).setMaxResults(max).getResultList();
+    }
 }

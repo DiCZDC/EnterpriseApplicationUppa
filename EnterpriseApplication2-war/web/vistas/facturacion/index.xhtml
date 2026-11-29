@@ -1,0 +1,78 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<!-- H.U.13 (parcial): Planes de suscripción. El cobro con Mercado Pago se habilita con uppa.mp.accessToken -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/plantillas/layout.xhtml">
+
+    <ui:param name="bodyClass" value="uppa-body uppa-light"/>
+    <ui:define name="titulo">Planes | Úppa</ui:define>
+    <ui:define name="estilos">
+        <h:outputStylesheet library="css" name="dashboard.css"/>
+        <h:outputStylesheet library="css" name="admin.css"/>
+    </ui:define>
+
+    <ui:define name="content">
+        <ui:param name="f" value="#{aFacturacion}"/>
+        <div class="dash dash-ancho">
+            <div class="dash-hello">Facturación</div>
+            <div class="dash-title-row">
+                <i class="pi pi-credit-card"></i>
+                <h1 class="dash-title">Elige tu<br/>plan</h1>
+            </div>
+
+            <h:panelGroup layout="block" styleClass="avance" rendered="#{not empty f.actual}">
+                <div class="avance-cab">
+                    <span>Tu plan actual: <b>#{f.actual.nombre}</b>
+                        <h:outputText value=" · renueva automáticamente" rendered="#{not empty f.suscripcion and f.suscripcion.renovacionAutomatica}"/>
+                    </span>
+                    <span>#{f.analisisMes} análisis este mes#{empty f.actual.limiteAnalisis ? '' : ' de ' += f.actual.limiteAnalisis}</span>
+                </div>
+                <p:progressBar rendered="#{not empty f.actual.limiteAnalisis}" displayOnly="true"
+                               value="#{f.porcentajeUso}"/>
+            </h:panelGroup>
+
+            <h:panelGroup layout="block" styleClass="vacio" rendered="#{empty f.planes}">
+                <i class="pi pi-inbox"></i>
+                <p>Los planes aún no están configurados.</p>
+            </h:panelGroup>
+
+            <div class="planes">
+                <ui:repeat value="#{f.planes}" var="pl">
+                    <div class="plan #{f.esActual(pl) ? 'actual' : ''}">
+                        <h:panelGroup styleClass="plan-insignia" rendered="#{f.esActual(pl)}">
+                            <p:tag value="Plan actual" styleClass="tag-sano"/>
+                        </h:panelGroup>
+                        <div class="plan-nombre">#{pl.nombre}</div>
+                        <div class="plan-precio">
+                            <h:outputText value="#{pl.precio}"><f:convertNumber type="currency" currencySymbol="$" locale="es_MX" maxFractionDigits="0"/></h:outputText>
+                            <small> #{pl.moneda} / #{pl.periodicidad eq 'mensual' ? 'mes' : pl.periodicidad}</small>
+                        </div>
+                        <div class="plan-desc">#{pl.descripcion}</div>
+                        <ul>
+                            <li>#{empty pl.limiteAnalisis ? 'Análisis ilimitados' : pl.limiteAnalisis += ' análisis al mes'}</li>
+                            <li>Historial, gráficas y tratamientos</li>
+                            <h:panelGroup rendered="#{f.esGratuito(pl)}"><li>Incluye anuncios</li></h:panelGroup>
+                            <h:panelGroup rendered="#{not f.esGratuito(pl)}"><li>Sin anuncios</li></h:panelGroup>
+                        </ul>
+                        <h:panelGroup rendered="#{not f.esActual(pl) and not f.esGratuito(pl)}">
+                            <p:button value="#{f.pagosHabilitados ? 'Contratar con Mercado Pago' : 'Próximamente'}"
+                                      icon="pi pi-shopping-cart" styleClass="btn-verde" disabled="true"
+                                      title="#{f.pagosHabilitados ? 'Integración en desarrollo' : 'Los pagos en línea estarán disponibles pronto'}"/>
+                        </h:panelGroup>
+                    </div>
+                </ui:repeat>
+            </div>
+
+            <div class="aviso">
+                <i class="pi pi-info-circle"></i>
+                <span>Los pagos en línea con Mercado Pago estarán disponibles pronto. Mientras tanto puedes seguir usando Úppa
+                    con el plan Gratuito.</span>
+            </div>
+        </div>
+    </ui:define>
+
+</ui:composition>

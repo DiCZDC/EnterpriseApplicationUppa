@@ -31,6 +31,7 @@ public class AAnalisis implements Serializable {
     /** Parámetro ?id= de vistas/reconocimiento/show.xhtml */
     private Integer id;
     private Analisis analisis;
+    private Integer idBitacora;
     private List<Analisis> recientes;
     private List<Analisis> historial;
 
@@ -38,6 +39,7 @@ public class AAnalisis implements Serializable {
     public void cargar() {
         if (id != null && sesion.isAutenticado()) {
             analisis = mReconocimiento.buscar(id, sesion.getIdUsuario());
+            idBitacora = analisis == null ? null : mReconocimiento.bitacoraDeAnalisis(id, sesion.getIdUsuario());
         }
     }
 
@@ -71,4 +73,6 @@ public class AAnalisis implements Serializable {
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
     public Analisis getAnalisis() { return analisis; }
+    /** Fila de bitácora del análisis mostrado (botón de reporte, H.U.9). */
+    public Integer getIdBitacora() { return idBitacora; }
 }

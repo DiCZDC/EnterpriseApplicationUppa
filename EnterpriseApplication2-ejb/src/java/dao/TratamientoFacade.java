@@ -34,4 +34,22 @@ public class TratamientoFacade extends AbstractFacade<Tratamiento> {
                 + "ORDER BY t.tratamientoPK.idTratamiento", Tratamiento.class)
                 .setParameter("e", idEnfermedad).getResultList();
     }
+
+    /**
+     * H.U.2: tratamientos de la combinación hongo-enfermedad: primero los específicos de esa especie
+     * y después los genéricos (id_hongo NULL). Con hongo null devuelve solo los genéricos.
+     */
+    public java.util.List<Tratamiento> findByEnfermedadYHongo(int idEnfermedad, Integer idHongo) {
+        javax.persistence.TypedQuery<Tratamiento> q = em.createQuery(
+                "SELECT t FROM Tratamiento t LEFT JOIN t.hongo h WHERE t.tratamientoPK.idEnfermedad = :e "
+                + "AND (h IS NULL" + (idHongo == null ? "" : " OR h.idHongo = :h") + ") "
+                + "ORDER BY t.tratamientoPK.idTratamiento", Tratamiento.class)
+                .setParameter("e", idEnfermedad);
+        if (idHongo != null) {
+            q.setParameter("h", idHongo);
+        }
+        java.util.List<Tratamiento> r = new java.util.ArrayList<>(q.getResultList());
+        r.sort(java.util.Comparator.comparing((Tratamiento t) -> t.getHongo() == null)); // estable: específicos primero
+        return r;
+    }
 }

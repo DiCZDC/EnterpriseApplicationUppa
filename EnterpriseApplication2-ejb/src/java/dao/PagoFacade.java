@@ -27,5 +27,11 @@ public class PagoFacade extends AbstractFacade<Pago> {
     public PagoFacade() {
         super(Pago.class);
     }
-    
+
+    /** H.U.13: pago por el id de la transacción en Mercado Pago (índice único de db/02), o null. */
+    public Pago findByReferenciaPasarela(String referencia) {
+        java.util.List<Pago> r = em.createNamedQuery("Pago.findByReferenciaPasarela", Pago.class)
+                .setParameter("referenciaPasarela", referencia).getResultList();
+        return r.isEmpty() ? null : r.get(0);
+    }
 }

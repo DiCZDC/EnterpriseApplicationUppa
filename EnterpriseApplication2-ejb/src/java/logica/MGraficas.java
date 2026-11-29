@@ -30,7 +30,7 @@ public class MGraficas {
     private AnalisisFacade analisisFacade;
 
     /** "Sanos" + cada enfermedad detectada → número de análisis. */
-    public Map<String, Long> estadoGeneral(int idUsuario) {
+    public Map<String, Long> estadoGeneral(Integer idUsuario) {
         Map<String, Long> r = new LinkedHashMap<>();
         long sanos = analisisFacade.contarSanos(idUsuario);
         if (sanos > 0) {
@@ -43,7 +43,7 @@ public class MGraficas {
     }
 
     /** Especies más escaneadas (nombre científico abreviado "A. bisporus") → total. */
-    public Map<String, Long> especiesIdentificadas(int idUsuario, int max) {
+    public Map<String, Long> especiesIdentificadas(Integer idUsuario, int max) {
         Map<String, Long> r = new LinkedHashMap<>();
         for (Object[] fila : analisisFacade.contarPorHongo(idUsuario, max)) {
             r.put(abreviar((String) fila[0]), ((Number) fila[1]).longValue());
@@ -63,7 +63,7 @@ public class MGraficas {
     }
 
     /** Enfermedad → conteo por mes de los últimos n meses (alineado con ultimosMeses(n)). */
-    public Map<String, long[]> enfermedadesPorMes(int idUsuario, int n) {
+    public Map<String, long[]> enfermedadesPorMes(Integer idUsuario, int n) {
         ZoneId zona = ZoneId.systemDefault();
         YearMonth inicio = YearMonth.now().minusMonths(n - 1L);
         Date desde = Date.from(inicio.atDay(1).atStartOfDay(zona).toInstant());
@@ -83,7 +83,7 @@ public class MGraficas {
         return datos.values().stream().mapToLong(Long::longValue).sum();
     }
 
-    private static String abreviar(String cientifico) {
+    static String abreviar(String cientifico) {
         if (cientifico == null) {
             return "";
         }
