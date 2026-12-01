@@ -27,5 +27,21 @@ public class MetodoPagoFacade extends AbstractFacade<MetodoPago> {
     public MetodoPagoFacade() {
         super(MetodoPago.class);
     }
-    
+
+    /** H.U.13: método de pago genérico de Mercado Pago del usuario (tipo = 'mercadopago'), o null. */
+    public MetodoPago deMercadoPago(int idUsuario) {
+        java.util.List<MetodoPago> r = em.createQuery(
+                "SELECT m FROM MetodoPago m WHERE m.metodoPagoPK.idUsuario = :u AND m.tipo = :t", MetodoPago.class)
+                .setParameter("u", idUsuario)
+                .setParameter("t", logica.Planes.METODO_MERCADOPAGO)
+                .setMaxResults(1)
+                .getResultList();
+        return r.isEmpty() ? null : r.get(0);
+    }
+
+    /** Siguiente id_metodo_pago (la tabla no tiene secuencia; MAX + 1 global, como db/90_datos_prueba_pagos.sql). */
+    public int siguienteId() {
+        return ((Number) em.createNativeQuery("SELECT COALESCE(MAX(id_metodo_pago), 0) + 1 FROM metodo_pago")
+                .getSingleResult()).intValue();
+    }
 }

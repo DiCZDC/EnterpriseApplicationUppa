@@ -33,6 +33,9 @@ public final class Planes {
     public static final List<String> ESTADOS_PAGO =
             Collections.unmodifiableList(Arrays.asList(PAGO_APROBADO, PAGO_PENDIENTE, PAGO_RECHAZADO));
 
+    // ── metodo_pago.tipo del método genérico de Mercado Pago (no entrega los datos de la tarjeta) ──
+    public static final String METODO_MERCADOPAGO = "mercadopago";
+
     // ── usuario.estado ──
     public static final String CUENTA_ACTIVA = "activo";
     public static final String CUENTA_SUSPENDIDA = "suspendido";

@@ -34,4 +34,13 @@ public class PagoFacade extends AbstractFacade<Pago> {
                 .setParameter("referenciaPasarela", referencia).getResultList();
         return r.isEmpty() ? null : r.get(0);
     }
+
+    /**
+     * Siguiente id_pago (la tabla no tiene secuencia; MAX + 1 global). Si dos webhooks chocan, el segundo falla por la
+     * llave primaria, responde 500 y Mercado Pago lo reintenta.
+     */
+    public int siguienteId() {
+        return ((Number) em.createNativeQuery("SELECT COALESCE(MAX(id_pago), 0) + 1 FROM pago")
+                .getSingleResult()).intValue();
+    }
 }

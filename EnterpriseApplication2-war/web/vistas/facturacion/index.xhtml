@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<!-- H.U.13 (parcial): Planes de suscripción. El cobro con Mercado Pago se habilita con uppa.mp.accessToken -->
+<!-- H.U.13: Planes de suscripción. El cobro con Mercado Pago se habilita con uppa.mp.accessToken -->
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
@@ -24,6 +24,8 @@
                 <h1 class="dash-title">Elige tu<br/>plan</h1>
             </div>
 
+            <p:messages id="mensajes" closable="true"/>
+
             <h:panelGroup layout="block" styleClass="avance" rendered="#{not empty f.actual}">
                 <div class="avance-cab">
                     <span>Tu plan actual: <b>#{f.actual.nombre}</b>
@@ -33,6 +35,21 @@
                 </div>
                 <p:progressBar rendered="#{not empty f.actual.limiteAnalisis}" displayOnly="true"
                                value="#{f.porcentajeUso}"/>
+                <h:form rendered="#{f.pagosHabilitados and not empty f.suscripcion and not empty f.suscripcion.referenciaPasarela}">
+                    <p:commandButton value="Cancelar suscripción" icon="pi pi-times" styleClass="ui-button-outlined ui-button-danger"
+                                     action="#{f.cancelar}" ajax="false">
+                        <p:confirm header="Cancelar suscripción"
+                                   message="Se detendrán los cobros y volverás al plan Gratuito. ¿Continuar?"
+                                   icon="pi pi-exclamation-triangle"/>
+                    </p:commandButton>
+                    <p:commandButton value="Simular cobro del mes siguiente" icon="pi pi-calendar-plus"
+                                     styleClass="ui-button-outlined" action="#{f.simularCobro}" ajax="false"
+                                     rendered="#{f.pagosSimulados}" style="margin-left:.5rem"/>
+                    <p:confirmDialog global="true">
+                        <p:commandButton value="Sí, cancelar" type="button" styleClass="ui-confirmdialog-yes"/>
+                        <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no ui-button-flat"/>
+                    </p:confirmDialog>
+                </h:form>
             </h:panelGroup>
 
             <h:panelGroup layout="block" styleClass="vacio" rendered="#{empty f.planes}">
@@ -58,20 +75,28 @@
                             <h:panelGroup rendered="#{f.esGratuito(pl)}"><li>Incluye anuncios</li></h:panelGroup>
                             <h:panelGroup rendered="#{not f.esGratuito(pl)}"><li>Sin anuncios</li></h:panelGroup>
                         </ul>
-                        <h:panelGroup rendered="#{not f.esActual(pl) and not f.esGratuito(pl)}">
-                            <p:button value="#{f.pagosHabilitados ? 'Contratar con Mercado Pago' : 'Próximamente'}"
-                                      icon="pi pi-shopping-cart" styleClass="btn-verde" disabled="true"
-                                      title="#{f.pagosHabilitados ? 'Integración en desarrollo' : 'Los pagos en línea estarán disponibles pronto'}"/>
+                        <h:form rendered="#{not f.esActual(pl) and not f.esGratuito(pl) and f.pagosHabilitados}">
+                            <p:commandButton value="#{f.pagosSimulados ? 'Contratar' : 'Contratar con Mercado Pago'}" icon="pi pi-shopping-cart" styleClass="btn-verde"
+                                             action="#{f.contratar(pl.idPlan)}" ajax="false"/>
+                        </h:form>
+                        <h:panelGroup rendered="#{not f.esActual(pl) and not f.esGratuito(pl) and not f.pagosHabilitados}">
+                            <p:button value="Próximamente" icon="pi pi-shopping-cart" styleClass="btn-verde" disabled="true"
+                                      title="Los pagos en línea estarán disponibles pronto"/>
                         </h:panelGroup>
                     </div>
                 </ui:repeat>
             </div>
 
-            <div class="aviso">
+            <!-- <h:panelGroup layout="block" styleClass="aviso" rendered="#{f.pagosSimulados}">
+                <i class="pi pi-info-circle"></i>
+                <span>Modo demostración: los pagos usan una pasarela simulada y no se realiza ningún cargo real.</span>
+            </h:panelGroup> -->
+
+            <!-- <h:panelGroup layout="block" styleClass="aviso" rendered="#{not f.pagosHabilitados}">
                 <i class="pi pi-info-circle"></i>
                 <span>Los pagos en línea con Mercado Pago estarán disponibles pronto. Mientras tanto puedes seguir usando Úppa
                     con el plan Gratuito.</span>
-            </div>
+            </h:panelGroup> -->
         </div>
     </ui:define>
 

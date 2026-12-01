@@ -86,4 +86,23 @@ public class SuscripcionFacade extends AbstractFacade<Suscripcion> {
                 .setParameter("referenciaPasarela", referencia).getResultList();
         return r.isEmpty() ? null : r.get(0);
     }
+
+    /** H.U.13: suscripción más reciente del usuario en cualquier estado, o null. */
+    public Suscripcion ultimaDelUsuario(int idUsuario) {
+        java.util.List<Suscripcion> r = em.createQuery(
+                "SELECT s FROM Suscripcion s WHERE s.idUsuario.idUsuario = :u ORDER BY s.idSuscripcion DESC", Suscripcion.class)
+                .setParameter("u", idUsuario)
+                .setMaxResults(1)
+                .getResultList();
+        return r.isEmpty() ? null : r.get(0);
+    }
+
+    /** H.U.13: suscripciones del usuario en un estado dado. */
+    public java.util.List<Suscripcion> delUsuarioEnEstado(int idUsuario, String estado) {
+        return em.createQuery(
+                "SELECT s FROM Suscripcion s WHERE s.idUsuario.idUsuario = :u AND s.estado = :e", Suscripcion.class)
+                .setParameter("u", idUsuario)
+                .setParameter("e", estado)
+                .getResultList();
+    }
 }

@@ -74,6 +74,52 @@ public final class Configuracion {
         return v.isEmpty() ? null : v;
     }
 
+    /**
+     * H.U.13: clave secreta de los webhooks de Mercado Pago (uppa.mp.webhookSecret). Si está vacía, no se valida la firma.
+     * Aun así no hay riesgo de datos falsos: el webhook nunca confía en el cuerpo y vuelve a consultar la API.
+     */
+    public static String mercadoPagoWebhookSecret() {
+        String v = valor("uppa.mp.webhookSecret", "UPPA_MP_WEBHOOK_SECRET", "");
+        return v.isEmpty() ? null : v;
+    }
+
+    /**
+     * H.U.13, SOLO PRUEBAS: correo del comprador de prueba de Mercado Pago (uppa.mp.payerEmailPrueba).
+     * Si existe, se envía como payer_email en lugar del correo del usuario de Úppa, porque el sandbox solo acepta
+     * cuentas de prueba. No definirla en producción.
+     */
+    public static String mercadoPagoPayerEmailPrueba() {
+        String v = valor("uppa.mp.payerEmailPrueba", "UPPA_MP_PAYER_EMAIL_PRUEBA", "");
+        return v.isEmpty() ? null : v;
+    }
+
+    /**
+     * H.U.13, DEMOSTRACIÓN: pasarela simulada (uppa.mp.simulado). En lugar de llamar a la API de Mercado Pago,
+     * ClienteMercadoPago usa SimuladorMercadoPago y el checkout es vistas/facturacion/checkout-simulado.xhtml.
+     * Por defecto está activa mientras no exista uppa.mp.accessToken; con "false" se desactiva siempre.
+     */
+    public static boolean mercadoPagoSimulado() {
+        String defecto = mercadoPagoAccessToken() == null ? "true" : "false";
+        return Boolean.parseBoolean(valor("uppa.mp.simulado", "UPPA_MP_SIMULADO", defecto));
+    }
+
+    /** H.U.13: hay pasarela disponible (Mercado Pago real o la simulada). */
+    public static boolean pagosEnLinea() {
+        return mercadoPagoSimulado() || mercadoPagoAccessToken() != null;
+    }
+
+    /**
+     * URL pública de la aplicación, con el contexto y sin la barra final (uppa.publicUrl).
+     * Ejemplo: https://abc.trycloudflare.com/EnterpriseApplication2-war. Null = se usa la URL de la petición.
+     */
+    public static String urlPublica() {
+        String v = valor("uppa.publicUrl", "UPPA_PUBLIC_URL", "");
+        if (v.isEmpty()) {
+            return null;
+        }
+        return v.endsWith("/") ? v.substring(0, v.length() - 1) : v;
+    }
+
     private static int entero(String propiedad, String variableEntorno, int defecto) {
         try {
             return Integer.parseInt(valor(propiedad, variableEntorno, String.valueOf(defecto)));

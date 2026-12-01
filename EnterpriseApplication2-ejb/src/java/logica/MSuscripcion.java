@@ -64,6 +64,6 @@ public class MSuscripcion {
 
     /** ¿Está configurada la pasarela? (sin Access Token el botón "Contratar" queda deshabilitado). */
     public boolean pagosEnLineaHabilitados() {
-        return Configuracion.mercadoPagoAccessToken() != null;
+        return Configuracion.pagosEnLinea();
     }
 }

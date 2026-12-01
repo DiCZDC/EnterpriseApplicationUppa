@@ -7,6 +7,7 @@ Scripts que se usaron para verificar las H.U. implementadas. Hablan con la app d
 |---|---|---|
 | `e2e.py` | Seguridad de admin, tutorial, planes, las 6 vistas de administración, H.U.5 (búsqueda, estatus, contraseña temporal), CSV, ZIP, H.U.7 y H.U.10 (33 comprobaciones) | Payara |
 | `e2e2.py` | Tutorial persistente y análisis real con id de la secuencia (7) | Payara + API Python |
+| `e2e_pagos.py` | H.U.13 con la pasarela simulada: contratar, checkout, pago aprobado y rechazado, cobro mensual, cancelar (16) | Payara con `uppa.mp.simulado` activo (por defecto sin Access Token) |
 | `e2e3.py` | Bitácora, foto sin hongo, reporte del usuario, curaduría y ZIP de revisadas, actividad (23) | Payara + API Python + fotos en `~/uppa-imagenes` |
 
 Uso (desde esta carpeta; cada corrida necesita la BD limpia de datos de prueba):
