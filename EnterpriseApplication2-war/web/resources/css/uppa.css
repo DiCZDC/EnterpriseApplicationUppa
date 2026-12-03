@@ -125,3 +125,86 @@ html, body { margin: 0; min-height: 100%; }
 .nav-usuario { display: inline-flex; align-items: center; gap: .375rem; }
 .nav-avatar.ui-avatar { background: var(--color-gold); color: var(--color-grape); font-weight: 700; }
 .nav-salir.ui-button { color: var(--color-ink) !important; background: transparent !important; border: 0 !important; }
+
+/* Navbar en móvil: botón hamburguesa y menú desplegable vertical.
+   Estructura real de p:menubar (PF 13):
+   div.ui-menubar > ul.ui-menu-list > li.ui-menuitem ... + li.ui-menubar-options */
+.nav-toggle { display: none; }
+
+@media (max-width: 960px) {
+    body .uppa-navbar.ui-menubar { padding: .5rem .75rem; }
+
+    body .uppa-navbar.ui-menubar > .ui-menu-list {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: .125rem;
+    }
+
+    /* Barra superior (li de options): hamburguesa a la izquierda, usuario a la derecha */
+    body .uppa-navbar.ui-menubar > .ui-menu-list > .ui-menubar-options {
+        order: -1;
+        position: static;
+        transform: none;
+        float: none;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        width: 100%;
+    }
+    .nav-usuario { margin-left: auto; }
+
+    .nav-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        padding: 0;
+        border: 0;
+        border-radius: .75rem;
+        background: transparent;
+        color: var(--color-ink);
+        font-size: 1.25rem;
+        cursor: pointer;
+    }
+    .nav-toggle:hover,
+    .nav-toggle:focus-visible { background: var(--color-line-2); }
+
+    /* Elementos del menú ocultos hasta pulsar la hamburguesa */
+    body .uppa-navbar.ui-menubar > .ui-menu-list > .ui-menuitem:not(.ui-menubar-options) {
+        display: none;
+        width: 100%;
+    }
+    body .uppa-navbar.ui-menubar.nav-abierta > .ui-menu-list > .ui-menuitem:not(.ui-menubar-options) {
+        display: block;
+    }
+    body .uppa-navbar.nav-abierta > .ui-menu-list > .ui-menubar-options {
+        padding-bottom: .5rem;
+        margin-bottom: .25rem;
+        border-bottom: 1px solid var(--color-line);
+    }
+
+    body .uppa-navbar.ui-menubar .ui-menuitem-link {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        width: 100%;
+        box-sizing: border-box;
+        padding: .75rem;   /* objetivo táctil cómodo */
+    }
+    body .uppa-navbar.ui-menubar .ui-menuitem-link .ui-icon-triangle-1-s { margin-left: auto; }
+
+    /* Submenú de Administración: en línea, indentado, sin flotar */
+    body .uppa-navbar.ui-menubar .ui-menu-child {
+        position: static !important;
+        left: auto !important;
+        top: auto !important;
+        width: 100% !important;
+        box-sizing: border-box;
+        box-shadow: none;
+        border: 0;
+        background: transparent;
+        padding-left: 1rem;
+    }
+}

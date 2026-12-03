@@ -24,6 +24,10 @@
             </p:submenu>
 
             <f:facet name="options">
+                <button type="button" class="nav-toggle" aria-label="Abrir menú" aria-expanded="false"
+                        onclick="var n=this.closest('.uppa-navbar'),a=n.classList.toggle('nav-abierta');this.setAttribute('aria-expanded',a);this.firstElementChild.className=a?'pi pi-times':'pi pi-bars';">
+                    <i class="pi pi-bars"></i>
+                </button>
                 <div class="nav-usuario">
                     <p:avatar label="#{aSesion.iniciales}" shape="circle" size="normal"
                               styleClass="nav-avatar" title="#{aSesion.nombre}"/>
